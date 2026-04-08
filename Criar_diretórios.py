@@ -44,9 +44,6 @@ for split, image_list in pastas.items():
         label_origem = labels_path_original/nome_label
         labels_path_destino = db / "labels" / split / nome_label
 
-        print("Destino:", images_path_destino)
-        print("Existe pasta?", images_path_destino.parent.exists())
-
         shutil.copy(image_path, images_path_destino) 
 
         if label_origem.exists():

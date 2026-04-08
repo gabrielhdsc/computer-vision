@@ -1,0 +1,61 @@
+#Paths para as pastas cmo arquivos
+path: dataset
+
+train: images/train
+val: images/val
+test: images/test
+
+names: 
+  0: 10_Copas
+  1: 10_Espadas
+  2: 10_Ouros
+  3: 10_Paus
+  4: 2_Copas
+  5: 2_Espadas
+  6: 2_Ouros
+  7: 2_Paus
+  8: 3_Copas
+  9: 3_Espadas
+  10: 3_Ouros
+  11: 3_Paus
+  12: 4_Copas
+  13: 4_Espadas
+  14: 4_Ouros
+  15: 4_Paus
+  16: 5_Copas
+  17: 5_Espadas
+  18: 5_Ouros
+  19: 5_Paus
+  20: 6_Copas
+  21: 6_Espadas
+  22: 6_Ouros
+  23: 6_Paus
+  24: 7_Copas
+  25: 7_Espadas
+  26: 7_Ouros
+  27: 7_Paus
+  28: 8_Copas
+  29: 8_Espadas
+  30: 8_Ouros
+  31: 8_Paus
+  32: 9_Copas
+  33: 9_Espadas
+  34: 9_Ouros
+  35: 9_Paus
+  36: A_Copas
+  37: A_Espadas
+  38: A_Ouros
+  39: A_Paus
+  40: J_Copas
+  41: J_Espadas
+  42: J_Ouros
+  43: J_Paus
+  44: K_Copas
+  45: K_Espadas
+  46: K_Ouros
+  47: K_Paus
+  48: Q_Copas
+  49: Q_Espadas
+  50: Q_Ouros
+  51: Q_Paus
+
