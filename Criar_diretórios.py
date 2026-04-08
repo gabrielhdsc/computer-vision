@@ -5,16 +5,16 @@ from pathlib import Path
 imagens_path_original = Path("C:/Users/gabriel.santos/Downloads/Projeto visão computacional/label-studio-cartas/images")
 labels_path_original = Path("C:/Users/gabriel.santos/Downloads/Projeto visão computacional/label-studio-cartas/labels")
 
-db = Path("dataset")
+path_base = Path("dataset")
 
 #Criando pastas
-(db / "images" / "train").mkdir(parents=True, exist_ok=True)
-(db / "images"/ "val").mkdir(parents=True, exist_ok=True)
-(db / "images" / "test").mkdir(parents=True, exist_ok=True)
+(path_base / "images" / "train").mkdir(parents=True, exist_ok=True)
+(path_base / "images"/ "val").mkdir(parents=True, exist_ok=True)
+(path_base / "images" / "test").mkdir(parents=True, exist_ok=True)
 
-(db / "labels" / "train").mkdir(parents=True, exist_ok=True)
-(db / "labels"/ "val").mkdir(parents=True, exist_ok=True)
-(db / "labels" / "test").mkdir(parents=True, exist_ok=True)
+(path_base / "labels" / "train").mkdir(parents=True, exist_ok=True)
+(path_base / "labels"/ "val").mkdir(parents=True, exist_ok=True)
+(path_base / "labels" / "test").mkdir(parents=True, exist_ok=True)
 
 
 #Listando as imagens
@@ -32,17 +32,17 @@ pastas = {
     "test": test_images}
 
 
-#Copiar imagens e labels
+#Copiar imagens e labels para as pastas de destino
 for split, image_list in pastas.items():
     for image_path in image_list:
 
-        #caminho destino
-        images_path_destino = db / "images" / split / image_path.name
+        #caminho da pasta de destino
+        images_path_destino = path_base / "images" / split / image_path.name
 
-        #pega a label (txt) correspondente a imagem (jpg)
+        #pega e copia a label (txt) correspondente a imagem (jpg) copiada
         nome_label = image_path.stem + ".txt"
         label_origem = labels_path_original/nome_label
-        labels_path_destino = db / "labels" / split / nome_label
+        labels_path_destino = path_base / "labels" / split / nome_label
 
         shutil.copy(image_path, images_path_destino) 
 
