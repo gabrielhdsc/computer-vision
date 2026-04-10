@@ -1,61 +1,60 @@
-#Paths para as pastas cmo arquivos
+#Paths para as pastas com arquivos
 path: dataset
 
 train: images/train
 val: images/val
 test: images/test
 
-names: 
-  0: 10_Copas
-  1: 10_Espadas
-  2: 10_Ouros
-  3: 10_Paus
-  4: 2_Copas
-  5: 2_Espadas
-  6: 2_Ouros
-  7: 2_Paus
-  8: 3_Copas
-  9: 3_Espadas
-  10: 3_Ouros
-  11: 3_Paus
-  12: 4_Copas
-  13: 4_Espadas
-  14: 4_Ouros
-  15: 4_Paus
-  16: 5_Copas
-  17: 5_Espadas
-  18: 5_Ouros
-  19: 5_Paus
-  20: 6_Copas
-  21: 6_Espadas
-  22: 6_Ouros
-  23: 6_Paus
-  24: 7_Copas
-  25: 7_Espadas
-  26: 7_Ouros
-  27: 7_Paus
-  28: 8_Copas
-  29: 8_Espadas
-  30: 8_Ouros
-  31: 8_Paus
-  32: 9_Copas
-  33: 9_Espadas
-  34: 9_Ouros
-  35: 9_Paus
-  36: A_Copas
-  37: A_Espadas
-  38: A_Ouros
-  39: A_Paus
-  40: J_Copas
-  41: J_Espadas
-  42: J_Ouros
-  43: J_Paus
-  44: K_Copas
-  45: K_Espadas
-  46: K_Ouros
-  47: K_Paus
-  48: Q_Copas
-  49: Q_Espadas
-  50: Q_Ouros
-  51: Q_Paus
-
+names:
+  0: 10_Paus
+  1: 10_Ouro
+  2: 10_Copas
+  3: 10_Espada
+  4: 2_Paus
+  5: 2_Ouro
+  6: 2_Copas
+  7: 2_Espada
+  8: 3_Paus
+  9: 3_Ouro
+  10: 3_Copas
+  11: 3_Espada
+  12: 4_Paus
+  13: 4_Ouro
+  14: 4_Copas
+  15: 4_Espada
+  16: 5_Paus
+  17: 5_Ouro
+  18: 5_Copas
+  19: 5_Espada
+  20: 6_Paus
+  21: 6_Ouro
+  22: 6_Copas
+  23: 6_Espada
+  24: 7_Paus
+  25: 7_Ouro
+  26: 7_Copas
+  27: 7_Espada
+  28: 8_Paus
+  29: 8_Ouro
+  30: 8_Copas
+  31: 8_Espada
+  32: 9_Paus
+  33: 9_Ouro
+  34: 9_Copas
+  35: 9_Espada
+  36: A_Paus
+  37: A_Ouro
+  38: A_Copas
+  39: A_Espada
+  40: J_Paus
+  41: J_Ouro
+  42: J_Copas
+  43: J_Espada
+  44: K_Paus
+  45: K_Ouro
+  46: K_Copas
+  47: K_Espada
+  48: Q_Paus
+  49: Q_Ouro
+  50: Q_Copas
+  51: Q_Espada
