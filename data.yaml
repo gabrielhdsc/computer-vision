@@ -1,9 +1,9 @@
 #Paths para as pastas com arquivos
-path: dataset
 
-train: images/train
-val: images/val
-test: images/test
+
+train: /content/drive/MyDrive/dataset/images/train
+val: /content/drive/MyDrive/dataset/images/val
+test: /content/drive/MyDrive/dataset/images/test
 
 names:
   0: 10_Paus

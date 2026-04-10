@@ -19,7 +19,7 @@ while True:
 
     #Passa o frame para o modelo
     #conf=0.5 -> só mostra a caixa se tiver 50% ou mais de certeza
-    resultados = modelo(frame, conf=0.6)
+    resultados = modelo(frame, conf=0.5)
     
     frame_anotado = resultados[0].plot()
 
