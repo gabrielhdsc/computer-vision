@@ -1,0 +1,60 @@
+#Paths para as pastas com arquivos
+
+
+train: /content/drive/MyDrive/dataset/images/train
+val: /content/drive/MyDrive/dataset/images/val
+test: /content/drive/MyDrive/dataset/images/test
+
+names:
+  0: 10_Paus
+  1: 10_Ouro
+  2: 10_Copas
+  3: 10_Espada
+  4: 2_Paus
+  5: 2_Ouro
+  6: 2_Copas
+  7: 2_Espada
+  8: 3_Paus
+  9: 3_Ouro
+  10: 3_Copas
+  11: 3_Espada
+  12: 4_Paus
+  13: 4_Ouro
+  14: 4_Copas
+  15: 4_Espada
+  16: 5_Paus
+  17: 5_Ouro
+  18: 5_Copas
+  19: 5_Espada
+  20: 6_Paus
+  21: 6_Ouro
+  22: 6_Copas
+  23: 6_Espada
+  24: 7_Paus
+  25: 7_Ouro
+  26: 7_Copas
+  27: 7_Espada
+  28: 8_Paus
+  29: 8_Ouro
+  30: 8_Copas
+  31: 8_Espada
+  32: 9_Paus
+  33: 9_Ouro
+  34: 9_Copas
+  35: 9_Espada
+  36: A_Paus
+  37: A_Ouro
+  38: A_Copas
+  39: A_Espada
+  40: J_Paus
+  41: J_Ouro
+  42: J_Copas
+  43: J_Espada
+  44: K_Paus
+  45: K_Ouro
+  46: K_Copas
+  47: K_Espada
+  48: Q_Paus
+  49: Q_Ouro
+  50: Q_Copas
+  51: Q_Espada

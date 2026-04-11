@@ -1,54 +1,47 @@
-from sklearn.model_selection import train_test_split
 import shutil
 from pathlib import Path
 
-imagens_path_original = Path("C:/Users/gabriel.santos/Downloads/Projeto visão computacional/label-studio-cartas/images")
-labels_path_original = Path("C:/Users/gabriel.santos/Downloads/Projeto visão computacional/label-studio-cartas/labels")
+dataset_origem = Path("C:/Users/gabriel.santos/Downloads/playingcards public dataset")
 
-db = Path("dataset")
+path_base = Path("dataset")
 
 #Criando pastas
-(db / "images" / "train").mkdir(parents=True, exist_ok=True)
-(db / "images"/ "val").mkdir(parents=True, exist_ok=True)
-(db / "images" / "test").mkdir(parents=True, exist_ok=True)
-
-(db / "labels" / "train").mkdir(parents=True, exist_ok=True)
-(db / "labels"/ "val").mkdir(parents=True, exist_ok=True)
-(db / "labels" / "test").mkdir(parents=True, exist_ok=True)
-
-
-#Listando as imagens
-images = list(imagens_path_original.glob("*.jpg"))
-
-
-#Dividindo em treino, validação e teste (70, 20, 10)
-train_images, val_test = train_test_split(images, test_size=0.3, random_state=42)
-val_images, test_images = train_test_split(val_test, test_size=0.33, random_state=42)
+for split in ["train", "val", "test"]:
+    (path_base / "images" / split).mkdir(parents=True, exist_ok=True)
+    (path_base / "labels"/ split).mkdir(parents=True, exist_ok=True)
 
 
 pastas = {
-    "train": train_images,
-    "val": val_images,
-    "test": test_images}
+    "train": "train",
+    "valid": "val",
+    "test": "test"
+}
 
 
-#Copiar imagens e labels
-for split, image_list in pastas.items():
+#Copiar imagens e labels para as pastas de destino
+for pasta_origem, pasta_destino in pastas.items():
+
+    #define o caminho dos dados de origem para listagem
+    images_path_origem = dataset_origem / pasta_origem / "images"
+    labels_path_origem = dataset_origem / pasta_origem / "labels"
+
+    image_list = list(images_path_origem.glob("*.jpg"))
+
+
     for image_path in image_list:
 
-        #caminho destino
-        images_path_destino = db / "images" / split / image_path.name
+        #caminho da pasta de destino
+        images_path_destino = path_base / "images" / pasta_destino / image_path.name
 
-        #pega a label (txt) correspondente a imagem (jpg)
+        #pega e copia a label (txt) correspondente a imagem (jpg) copiada
         nome_label = image_path.stem + ".txt"
-        label_origem = labels_path_original/nome_label
-        labels_path_destino = db / "labels" / split / nome_label
+        label_origem = labels_path_origem / nome_label
+        labels_path_destino = path_base / "labels" / pasta_destino / nome_label
 
-        print("Destino:", images_path_destino)
-        print("Existe pasta?", images_path_destino.parent.exists())
-
+        #copia a imagem
         shutil.copy(image_path, images_path_destino) 
 
+        #copia label (se existir)
         if label_origem.exists():
             shutil.copy(label_origem, labels_path_destino) 
         
