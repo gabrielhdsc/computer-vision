@@ -1,11 +1,3 @@
-dataset/
-
-!dataset/images/
-!dataset/images/train/
-!dataset/images/val/
-!dataset/images/test/
-
-!dataset/labels/
-!dataset/labels/train/
-!dataset/labels/val/
-!dataset/labels/test/
+dataset/**
+!dataset/**/
+!dataset/**/.gitkeep
