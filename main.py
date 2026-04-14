@@ -1,170 +1,137 @@
 import cv2
 from ultralytics import YOLO
-from collections import deque, Counter
+from collections import deque
+from utils.utils_blackjack import calculate_hand, suggest_play, stable_cards, action_color
 
-def sugest_play(total):
-    if total < 17:
-        return "Pedir Carta"
-    
-    elif total > 21:
-        return 'Estourou'
-    
-    elif total == 21:
-        return "BLACKJACK"
-    
-    else:
-        return "Parar"
+# Load the trained model
+model = YOLO("best 1.pt")
 
-def stable_cards(buffer):
-    if len(buffer) == TAMANHO_BUFFER:
-        contagem = Counter(buffer)
-        return contagem.most_common(1)[0][0]
-    return ()
-
-def action_color(action):
-    if  action == "BLACKJACK":
-        return (255, 165, 32)
-    
-    elif action == "Pedir Carta":
-        return (0, 255, 0)
-
-    elif action == "Estourou":
-        return (0, 0, 255)
-
-    else:
-        return (255, 255, 0)
-
-def calculate_hand(cards):
-    total = 0
-    ace = 0
-
-
-    for card_name in cards:
-        card = card_name.split("_")[0]
-
-        if card in ['J', 'Q', 'K']:
-            total += 10
-        
-        elif card == 'A':
-            ace += 1
-            total += 11
-        
-        else:
-            total += int(card)
-
-    while total > 21 and ace > 0:
-        total -= 10
-        ace -= 1
-    
-    return total
-
-modelo = YOLO("best 1.pt")
-
-#Inicia camera 0 (principal)
+# Initialize the webcam
 cap = cv2.VideoCapture(1)
 
+# Set the resolution to 720p (HD) for better detection accuracy
 cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 760)
 
 print("Iniciando a câmera... Pressione a tecla 'q' para sair.")
 
 
-TAMANHO_BUFFER = 10
-player1_buffer = deque(maxlen=TAMANHO_BUFFER)
-player2_buffer = deque(maxlen=TAMANHO_BUFFER)
+# Initialize double-ended queues (deque) as memory buffers to store recent card detections for each player
+buffer_size = 10
+buffer_p1 = deque(maxlen=buffer_size)
+buffer_p2 = deque(maxlen=buffer_size)
 
 
 while True:
-    #Lê um frame (uma foto) da câmera
-    sucess, frame = cap.read()
+    # Capture frame-by-frame from the camera
+    success, frame = cap.read()
 
-    if not sucess:
+    if not success:
         print("Erro ao acessar a câmera.")
         break
 
+    # Get frame dimensions to calculate the middle screen division
     height, width, _ = frame.shape
     screen_division = int(width/2)
 
 
-    #Passa o frame para o modelo
-    #conf=0.5 -> só mostra a caixa se tiver 50% ou mais de certeza
-    results = modelo(frame, conf=0.80, stream=True)
+    # Run YOLO inference on the current frame
+    results = model(frame, conf=0.85)
 
-    cards_player1= []
-    cards_player2= []
-    cards_unique = set()
+    # Lists to store the cards detected in the current single frame  
+    cards_p1= []
+    cards_p2= []
 
+    # Iterate through the results (usually just one object containing all detections)
     for result in results:
         boxes = result.boxes
 
         for box in boxes:
+            # Extract bounding box coordinates (Top-Left and Bottom-Right corners)
             x1, y1, x2, y2 = map(int, box.xyxy[0])
 
+            # Extract class ID, convert to class name, and get the confidence score
             class_id = int(box.cls[0])
-            card_name = modelo.names[class_id]
+            card_name = model.names[class_id]
             confidence = float(box.conf[0])
 
+            # Calculate the X coordinate of the center of the bounding box
             center_x = int((x1 + x2) / 2)
 
             if confidence > 0.85:
+                # Spatial Tracking: If the card is on the left side of the screen
                 if center_x < screen_division:
-                    if card_name not in cards_player1:
-                        cards_player1.append(card_name)
+                    # Prevent adding duplicate cards in the same frame (avoids YOLO double-box glitch)
+                    if card_name not in cards_p1:
+                        cards_p1.append(card_name)
                 
+                # Spatial Tracking: If the card is on the right side of the screen
                 else:
-                    if card_name not in cards_player2:
-                        cards_player2.append(card_name)
+                    if card_name not in cards_p2:
+                        cards_p2.append(card_name)
 
+
+                # Create text label with card name and confidence percentage
                 label = f"{card_name} ({confidence:.2f})"
 
+                # Draw the bounding box and the text label on the frame with cv2
                 cv2.rectangle(frame, (x1, y1), (x2, y2), (0,255,0), 2)
                 cv2.putText(frame, label, (x1, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0,255,0), 2)
     
 
-    tuple1_frame = tuple(sorted(cards_player1))
-    tuple2_frame = tuple(sorted(cards_player2))
-    player1_buffer.append(tuple1_frame)
-    player2_buffer.append(tuple2_frame)
+    # Sort the lists and convert them to tuples.
+    # Sorting ensures that ['A', '10'] and ['10', 'A'] are treated as the exact same hand
+    tuple1_frame = tuple(sorted(cards_p1))
+    tuple2_frame = tuple(sorted(cards_p2))
 
-    hand_player1 = stable_cards(player1_buffer)
-    hand_player2 = stable_cards(player2_buffer)
+    # Add the current frame's hand to the players' memory buffers
+    buffer_p1.append(tuple1_frame)
+    buffer_p2.append(tuple2_frame)
 
-
-    player1_total = calculate_hand(list(hand_player1)) if hand_player1 else 0
-    player2_total = calculate_hand(list(hand_player2)) if hand_player2 else 0
-
-    action_player1 = sugest_play(player1_total)
-    action_player2 = sugest_play(player2_total)
-
-
-    color_1 = action_color(action_player1)
-    color_2 = action_color(action_player2)
+    
+    # Get the most stable (frequent) hand from the last 10 frames to avoid flickering
+    hand_p1 = stable_cards(buffer_p1, buffer_size)
+    hand_p2 = stable_cards(buffer_p2, buffer_size)
 
 
-    #Screen division in 2 sides
+    # Calculate points if the hand is not None, otherwise default to 0
+    total_p1 = calculate_hand(list(hand_p1)) if hand_p1 else 0
+    total_p2 = calculate_hand(list(hand_p2)) if hand_p2 else 0
+
+    # Get the game logic suggestions based on the calculated totals
+    action_p1 = suggest_play(total_p1)
+    action_p2 = suggest_play(total_p2)
+
+    # Get the corresponding colors for the UI text
+    color_p1 = action_color(action_p1)
+    color_p2 = action_color(action_p2)
+
+
+    # Draw the vertical line dividing the screen into two sides
     cv2.line(frame, (screen_division, 0), (screen_division, height), (0, 0, 0), 2)
  
-    #Player 1
+    # Player 1 (Left side)
+    # Draw a black background rectangle for text readability
     cv2.rectangle(frame, (10, 10), (350, 100), (0, 0, 0), -1) # Fundo preto
-    cv2.putText(frame, f"Jogador 1: {player1_total}", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
-    cv2.putText(frame, f"Recomendacao: {action_player1}", (20, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color_1, 2)
+    cv2.putText(frame, f"Jogador 1: {total_p1}", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
+    cv2.putText(frame, f"Recomendacao: {action_p1}", (20, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color_p1, 2)
     
-    #Player 2
+    # Player 2 (Right side)
     offset = screen_division + 20
 
     cv2.rectangle(frame, (offset, 10), (offset + 400, 100), (0, 0, 0), -1) # Fundo preto
-    cv2.putText(frame, f"Jogador 2: {player2_total}", (offset + 70, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
-    cv2.putText(frame, f"Recomendacao: {action_player2}", (offset + 70, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color_2, 2)
+    cv2.putText(frame, f"Jogador 2: {total_p2}", (offset + 20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
+    cv2.putText(frame, f"Recomendacao: {action_p2}", (offset + 20, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color_p2, 2)
 
 
-    
-    #Mostra a imagem da canera na tela em uma janela
+    # Display the final image in a window
     cv2.imshow("Mesa de Jogo - Blackjack", frame)
 
-  
+    # Break the loop and close the application if the user presses the 'q' key
     if cv2.waitKey(1) & 0xFF == ord("q"):
         break
 
 
+# Release the camera hardware and destroy all OpenCV windows
 cap.release()
 cv2.destroyAllWindows()
